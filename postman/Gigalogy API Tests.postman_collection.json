@@ -1,0 +1,273 @@
+{
+	"info": {
+		"_postman_id": "0799ba3c-7095-4e7d-995b-c0fbb4cfe103",
+		"name": "Gigalogy API Tests",
+		"description": "Postman collection for Gigalogy API with keyword search, filters, sorting, and negative tests based on Swagger body.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "45568293",
+		"_collection_link": "https://api-testing-3136.postman.co/workspace/Gigalogy~aa820315-0f3a-4161-95fb-c03e70cd14d1/collection/45568293-0799ba3c-7095-4e7d-995b-c0fbb4cfe103?action=share&source=collection_link&creator=45568293"
+	},
+	"item": [
+		{
+			"name": "Search with Keyword",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+							"",
+							"const res = pm.response.json();",
+							"",
+							"pm.test(\"Response has result array\", () => {",
+							"    pm.expect(res).to.have.property(\"result\").that.is.an(\"array\");",
+							"});",
+							"",
+							"pm.test(\"At least one item returned\", () => {",
+							"    pm.expect(res.result.length).to.be.above(0);",
+							"});",
+							"",
+							"",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"rakuten_query_parameters\": {\n    \"keyword\": \"shorts\"\n  },\n  \"from_scheduler\": false\n}"
+				},
+				"url": "{{base_url}}/v1/items/search"
+			},
+			"response": []
+		},
+		{
+			"name": "Filter by Price Range",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+							"const res = pm.response.json();",
+							"pm.test('Items within price range', () => {",
+							"    if (res.items) res.items.forEach(i => pm.expect(i.price).to.be.within(1000, 5000));",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"yahoo_query_parameters\": {\n    \"query\": \"headphone\",\n    \"price_from\": 1000,\n    \"price_to\": 5000\n  },\n  \"from_scheduler\": false\n}"
+				},
+				"url": "{{base_url}}/v1/items/search"
+			},
+			"response": []
+		},
+		{
+			"name": "Sort by Price Ascending",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 200', () => pm.response.to.have.status(200));",
+							"const res = pm.response.json();",
+							"pm.test('Sorted by price ascending', () => {",
+							"    if (res.items && res.items.length > 1) {",
+							"        const prices = res.items.map(i => i.price);",
+							"        pm.expect(prices).to.eql([...prices].sort((a,b)=>a-b));",
+							"    }",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"yahoo_query_parameters\": {\n    \"query\": \"watches\",\n    \"sort\": \"price\"\n  },\n  \"from_scheduler\": false\n}"
+				},
+				"url": "{{base_url}}/v1/items/search"
+			},
+			"response": []
+		},
+		{
+			"name": "Sort by Review Average Descending",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 200', () => pm.response.to.have.status(200));",
+							"const res = pm.response.json();",
+							"pm.test('Sorted by review average desc', () => {",
+							"    if (res.items && res.items.length > 1) {",
+							"        const reviews = res.items.map(i => i.review_average);",
+							"        pm.expect(reviews).to.eql([...reviews].sort((a,b)=>b-a));",
+							"    }",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"rakuten_query_parameters\": {\n    \"keyword\": \"phone\",\n    \"sort\": \"-reviewAverage\"\n  },\n  \"from_scheduler\": false\n}"
+				},
+				"url": "{{base_url}}/v1/items/search"
+			},
+			"response": []
+		},
+		{
+			"name": "Sort by Review Count Descending",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 200', () => pm.response.to.have.status(200));",
+							"const res = pm.response.json();",
+							"pm.test('Sorted by review count desc', () => {",
+							"    if (res.items && res.items.length > 1) {",
+							"        const counts = res.items.map(i => i.review_count);",
+							"        pm.expect(counts).to.eql([...counts].sort((a,b)=>b-a));",
+							"    }",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"rakuten_query_parameters\": {\n    \"keyword\": \"tablet\",\n    \"sort\": \"-reviewCount\"\n  },\n  \"from_scheduler\": false\n}"
+				},
+				"url": "{{base_url}}/v1/items/search"
+			},
+			"response": []
+		},
+		{
+			"name": "Search with Invalid Query Parameters",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 200', () => pm.expect([200,400,404]).to.include(pm.response.code));",
+							"const res = pm.response.json();",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"yahoo_query_parameters\": {\n    \"query\": \"\",\n    \"price_from\": \"cheap\",\n    \"price_to\": \"expensive\"\n  },\n  \"from_scheduler\": false\n}"
+				},
+				"url": "{{base_url}}/v1/items/search"
+			},
+			"response": []
+		},
+		{
+			"name": "Search with Invalid Keyword",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status 200', () => pm.expect([200,400,404]).to.include(pm.response.code));\r",
+							"const res = pm.response.json();"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"rakuten_query_parameters\": {\n    \"keyword\": \"@#$\"\n  },\n  \"from_scheduler\": false\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "{{base_url}}/v1/items/search"
+			},
+			"response": []
+		}
+	]
+}
