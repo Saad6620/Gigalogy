@@ -42,7 +42,7 @@ This repository is private. Only authorized collaborators can access.
 
 Language: Python
 
-Automation: Selenium
+Automation: Selenium + pytest
 
 API Testing: Postman
 
